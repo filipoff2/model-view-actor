@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Checklist</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a4d8f">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <strong>Site Checklist</strong>
+  <nav><a href="index.html">Checklist</a> <a href="report.html">Report</a> <a href="../index.html">Back to the site (needs a connection)</a></nav>
+</header>
+<main>
+  <p class="bar"><span id="connection"></span> <span id="offline-ready" role="status"></span></p>
+
+  <h1>Checklist</h1>
+  <p>Tick the items. They are saved on this device and are still here after a reload, with or without a connection.</p>
+
+  <ul class="checklist">
+    <li><label><input type="checkbox" data-key="helmets"> Helmets worn in the marked area</label></li>
+    <li><label><input type="checkbox" data-key="exits"> Emergency exits free</label></li>
+    <li><label><input type="checkbox" data-key="extinguishers"> Fire extinguishers in place</label></li>
+    <li><label><input type="checkbox" data-key="scaffold"> Scaffolding inspected today</label></li>
+    <li><label><input type="checkbox" data-key="firstaid"> First aid kit complete</label></li>
+  </ul>
+
+  <p><button id="clear" type="button">Clear all</button></p>
+</main>
+<script src="offline.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

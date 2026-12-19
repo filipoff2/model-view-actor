@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build an offline-first PWA from static pages</title>
+<link rel="stylesheet" href="css/site.css">
+<style>
+pre { background:#132c49; color:white; padding:1rem; overflow:auto; border-radius:.5rem }
+h1,h2 { line-height:1.2; margin-top:1.6em }
+li { margin:.6em 0 }
+code { overflow-wrap:anywhere }
+</style>
+</head>
+<body>
+<header><strong>Static PWA guide</strong><nav><a href="index.html">Home</a> <a href="app/">Open the demo</a></nav></header>
+<main>
+<h1>Build an offline-first PWA from static pages</h1>
+<p>Open the checklist once with a connection. Disconnect before opening the report form for the first time. The form still loads because the browser saved both HTML pages together, along with their styles and scripts.</p>
+<h2>Run the demo</h2>
+<p>From the folder containing this guide, start a static server with Python 3 or use your own local server.</p>
+<pre>python -m http.server 8000 --bind 127.0.0.1</pre>
+<p>Open <a href="http://127.0.0.1:8000/app/">http://127.0.0.1:8000/app/</a>. Use HTTPS when deploying. Opening an HTML file directly from disk will skip service worker support.</p>
+<ol>
+<li>Wait for <strong>Ready for offline use</strong>. Tick a box and leave the tab open.</li>
+<li>Stop the server with Ctrl+C. This tests actual network failure even if the browser reports that the device is online.</li>
+<li>Open <strong>Report</strong>, save a sample report and reload normally. Check that the report remains. Return to the checklist and check the box is still ticked.</li>
+<li>Try <code>/app/missing.html</code>. You should see the offline page. Restart the server and try again. A real HTTP 404 passes through unchanged.</li>
+</ol>
+<h2>1. Choose which pages belong to the app</h2>
+<p>Keep ordinary pages such as Home and About outside <code>app/</code>. They have no offline guarantee. Copy the following files into your own site. Replace the checklist and report with your HTML and keep ordinary links between pages.</p>
+<pre>css/site.css             shared styles
+app/
+  index.html             launch page
+  report.html            second page
+  offline.html           fallback for unavailable pages
+  app.css, app.js        demo styles and behavior
+  manifest.webmanifest   name, icons and launch settings
+  icons/                 192 and 512 pixel PNGs
+  offline.js             registration and status
+  sw.js                  offline file list and request handling</pre>
+<p>For a whole-site PWA, place the contents of <code>app/</code> at the site root. Change <code>../css/site.css</code> to <code>css/site.css</code> throughout, update navigation and list every required page in the worker. Check for an existing worker at that scope first.</p>
+<h2>2. Connect each HTML page</h2>
+<p>Add these lines to the head of each entry page next to your own styles and scripts. Adjust relative paths for nested pages.</p>
+<pre>&lt;link rel="manifest" href="manifest.webmanifest"&gt;
+&lt;meta name="theme-color" content="#1a4d8f"&gt;
+&lt;script defer src="offline.js"&gt;&lt;/script&gt;</pre>
+<p>Place the optional status text in the body.</p>
+<pre>&lt;span id="offline-ready" role="status"&gt;&lt;/span&gt;</pre>
+<p>Edit <a href="app/manifest.webmanifest">the manifest</a> to set the app name, colors and icons. Both <code>start_url</code> and <code>scope</code> use <code>./</code> so the installed app starts in its own folder. Use Install or Add to Home Screen where available. Offline use also works in a browser tab.</p>
+<p><a href="app/offline.js">offline.js</a> finds the worker beside the script. The worker's directory determines which pages it controls. The manifest describes the installed app. It does not download the pages.</p>
+<h2>3. List everything a page needs</h2>
+<p>Edit <code>FILES</code> in <a href="app/sw.js">sw.js</a>. Paths resolve from the worker directory. For example, to add a help page with an illustration, add both entries and link to the page from your menu.</p>
+<pre>'help/index.html', 'help/diagram.svg',</pre>
+<p>Link to <code>help/index.html</code> explicitly. Only the app root has a built-in alias for <code>index.html</code>. Include local fonts, images, JSON and shared CSS. Remove unused demo entries. Each URL must return the actual file without redirects. A missing file can block the entire installation. Disable catch-all HTML rewrites for these files.</p>
+<p>During installation, <code>cache.addAll()</code> saves the complete list in Cache Storage. A controlled page reads listed files from that release first, even online. Query strings are ignored for these static files. Keep personalized content and query-dependent responses off the list.</p>
+<p>On a cache miss the worker tries the network. Only a failed page navigation gets the fallback HTML. Other requests, including POSTs, continue normally.</p>
+<h2>4. Save user changes locally</h2>
+<p><a href="app/app.js">app.js</a> saves checkbox values and reports in <code>localStorage</code>. The demo needs no backend. Browser storage belongs to the origin and can be cleared. Use distinct keys when sharing a host and avoid sensitive data in this demo.</p>
+<p>For optional delivery, set <code>API_URL</code> to an endpoint accepting JSON POSTs. The report page retries on opening, saving and returning online. Deduplicate by report ID on the server. For larger datasets or concurrent edits, use IndexedDB transactions and test retries across tabs.</p>
+<h2>5. Publish an update</h2>
+<p>Change a heading and increment <code>VERSION</code> in the worker, for example from <code>v2</code> to <code>v3</code>. Publish the assets first and the worker last. Serve <code>sw.js</code> as JavaScript with revalidation enabled. Keep its URL stable.</p>
+<p>Visit the app online. The next worker downloads its own cache and waits for existing tabs to close. Close all app windows and reopen to verify the new heading. Activation removes older caches for this scope and leaves saved reports alone.</p>
+<p>If setup fails, inspect the service worker and Cache Storage in browser developer tools. Check each listed URL and its response type. An incomplete update leaves the previous worker available.</p>
+</main>
+</body>
+</html>

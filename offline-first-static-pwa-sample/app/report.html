@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Checklist: Report</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a4d8f">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <strong>Site Checklist</strong>
+  <nav><a href="index.html">Checklist</a> <a href="report.html">Report</a> <a href="../index.html">Back to the site (needs a connection)</a></nav>
+</header>
+<main>
+  <p class="bar"><span id="connection"></span> <span id="offline-ready" role="status"></span></p>
+
+  <h1>Report a problem</h1>
+  <p>The report is saved on this device first. It is sent when there is a connection and a backend is configured.</p>
+
+  <form id="report">
+    <label>Place <input name="place" required></label>
+    <label>What is wrong <textarea name="text" rows="3" required></textarea></label>
+    <button type="submit">Save report</button>
+  </form>
+
+  <p id="queue-status"></p>
+  <h2>Reports on this device</h2>
+  <ul id="queue"></ul>
+</main>
+<script src="offline.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.bar { display: flex; flex-wrap: wrap; gap: .6rem; font-size: .9rem; }
+.bar span { padding: .15rem .6rem; border-radius: 1rem; background: #eef1f5; }
+.bar .online { background: #dff3e4; }
+.bar .offline { background: #fde8c8; }
+.checklist { list-style: none; padding: 0; }
+.checklist li { padding: .5rem 0; border-bottom: 1px solid #e3e8ef; }
+.checklist input { width: 1.2rem; height: 1.2rem; margin-right: .6rem; vertical-align: middle; }
+form label { display: block; margin-bottom: .8rem; }
+form input, form textarea { display: block; width: 100%; box-sizing: border-box; padding: .5rem; font: inherit; }
+button { padding: .5rem 1rem; font: inherit; }
+#queue li { margin-bottom: .5rem; }
+#queue small { color: #5b6878; }
