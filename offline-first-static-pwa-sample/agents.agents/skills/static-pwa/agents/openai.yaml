@@ -1,0 +1,4 @@
+interface:
+  display_name: "Static PWA"
+  short_description: "Build and test offline-first static sites"
+  default_prompt: "Use $static-pwa to make these static pages available offline and verify navigation."
